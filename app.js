@@ -20,9 +20,9 @@
       { amount: 30, currency: 'SGD', category: '娱乐', note: '电影票（演示）', date: '演示' }
     ],
     reminders: [
-      { text: '储蓄债券申请截止（演示日期）', date: '2026-11-25', done: false },
-      { text: 'SLAY HACKS 提交截止', date: '2026-12-07', done: false },
-      { text: '比赛领奖确认（演示）', date: '2026-12-17', done: false },
+      { text: '储蓄债券申请截止（演示日期）', date: '2027-01-27', done: false },
+      { text: 'SLAY HACKS 提交截止', date: '2026-12-26', done: false },
+      { text: 'SLAY HACKS 结果公布（演示）', date: '2027-01-01', done: false },
       { text: '整理回国行李清单', date: '', done: false }
     ],
     checkReturn: [
@@ -72,14 +72,50 @@
     });
   });
 
-  /* ---------- countdowns (demo: today + 68 / + 250 days) ---------- */
+  /* ---------- countdowns ----------
+     Demo mode: fictional today + 68 / + 250 days, clearly labelled.
+     Private mode: real day counts from the user's own stored dates. */
+  function daysUntil(iso) {
+    var target = new Date(iso + 'T00:00:00');
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    return Math.round((target - now) / 86400000);
+  }
+  function privateDates() {
+    var saved = loadJSON('cbc_dates_v1', null);
+    if (!saved || !saved.returnDate || !saved.backDate) {
+      saved = { returnDate: todayPlus(60), backDate: todayPlus(240) };
+      saveJSON('cbc_dates_v1', saved);
+    }
+    return saved;
+  }
   function renderCountdowns() {
     var cards = document.querySelectorAll('.count-card');
-    $('cdReturn').textContent = '68';
-    $('cdBack').textContent = '250';
-    if (cards[0]) cards[0].querySelector('small').textContent = '演示日期 · ' + todayPlus(68);
-    if (cards[1]) cards[1].querySelector('small').textContent = '演示日期 · ' + todayPlus(250);
+    if (state.demo) {
+      $('cdReturn').textContent = '68';
+      $('cdBack').textContent = '250';
+      if (cards[0]) cards[0].querySelector('small').textContent = '演示日期 · ' + todayPlus(68);
+      if (cards[1]) cards[1].querySelector('small').textContent = '演示日期 · ' + todayPlus(250);
+      $('dateInputs').classList.add('hidden');
+    } else {
+      var d = privateDates();
+      $('cdReturn').textContent = String(Math.max(0, daysUntil(d.returnDate)));
+      $('cdBack').textContent = String(Math.max(0, daysUntil(d.backDate)));
+      if (cards[0]) cards[0].querySelector('small').textContent = '我的回国日期 · ' + d.returnDate;
+      if (cards[1]) cards[1].querySelector('small').textContent = '我的返新日期 · ' + d.backDate;
+      $('returnDateInput').value = d.returnDate;
+      $('backDateInput').value = d.backDate;
+      $('dateInputs').classList.remove('hidden');
+    }
   }
+  ['returnDateInput', 'backDateInput'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var d = privateDates();
+      if (id === 'returnDateInput' && this.value) d.returnDate = this.value;
+      if (id === 'backDateInput' && this.value) d.backDate = this.value;
+      saveJSON('cbc_dates_v1', d);
+      renderCountdowns();
+    });
+  });
 
   /* ---------- budget ring ---------- */
   function renderBudget() {
@@ -132,6 +168,32 @@
   $('fxAmount').addEventListener('input', renderFX);
   $('remitAmount').addEventListener('input', renderRemit);
 
+  /* ---------- private-mode starter templates (seeded once, only if empty) ---------- */
+  function seedPrivateTemplates() {
+    if (loadJSON('cbc_seeded_v1', false)) return;
+    if (!loadJSON('cbc_reminders_v1', []).length) {
+      saveJSON('cbc_reminders_v1', [
+        { text: '买返程机票（模板，可改）', date: todayPlus(30), done: false },
+        { text: '确认宿舍与行李存放（模板）', date: '', done: false }
+      ]);
+    }
+    if (!loadJSON('cbc_check_return_v1', []).length) {
+      saveJSON('cbc_check_return_v1', [
+        { text: '确认机票与行李额度', done: false },
+        { text: '把要用的钱换成人民币', done: false },
+        { text: '备份学习资料', done: false }
+      ]);
+    }
+    if (!loadJSON('cbc_check_back_v1', []).length) {
+      saveJSON('cbc_check_back_v1', [
+        { text: '确认返新日期与住宿', done: false },
+        { text: '留好返校后第一个月开销', done: false },
+        { text: '检查签证与证件有效期', done: false }
+      ]);
+    }
+    saveJSON('cbc_seeded_v1', true);
+  }
+
   /* ---------- expenses ---------- */
   function currentExpenses() {
     if (state.demo) return DEMO.expenses.slice();
@@ -154,6 +216,7 @@
         '<small>' + esc(e.note || '') + ' · ' + esc(e.date || '') + '</small></span>' + del + '</li>';
     }).join('');
     $('expEmpty').style.display = list.length ? 'none' : 'block';
+    $('expTemplates').classList.toggle('hidden', state.demo || list.length > 0);
     document.querySelectorAll('.exp-del').forEach(function (b) {
       b.addEventListener('click', function () {
         var arr = loadJSON('cbc_expenses_v1', []);
@@ -178,6 +241,19 @@
     saveJSON('cbc_expenses_v1', arr);
     $('expAmount').value = ''; $('expNote').value = '';
     renderExpenses(); renderBudget();
+  });
+  document.querySelectorAll('[data-exp-template]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.demo) return;
+      var parts = btn.dataset.expTemplate.split('|');
+      var arr = loadJSON('cbc_expenses_v1', []);
+      arr.unshift({
+        amount: Number(parts[0]), currency: 'SGD', category: parts[1], note: parts[2],
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveJSON('cbc_expenses_v1', arr);
+      renderExpenses(); renderBudget();
+    });
   });
 
   /* ---------- checklist / reminders ---------- */
@@ -254,8 +330,27 @@
     renderTodos();
   });
 
-  /* ---------- AI Budget Coach (local rule-based demo of the same logic) ---------- */
-  $('coachBtn').addEventListener('click', function () {
+  /* ---------- AI Budget Coach (local rule-based demo of the same logic) ----------
+     Coach inputs stay editable in Demo Mode so judges can try it with the
+     fictional preset scenarios; nothing is uploaded either way. */
+  var COACH_PRESETS = {
+    healthy: { income: 1800, spent: 900, fixed: 1100, q: '这个月还能花多少？' },
+    tight: { income: 1500, spent: 1050, fixed: 800, q: '下月房租还留得够吗？' },
+    over: { income: 1500, spent: 1680, fixed: 800, q: '已经超支了怎么办？' }
+  };
+  document.querySelectorAll('[data-coach-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = COACH_PRESETS[btn.dataset.coachPreset];
+      if (!p) return;
+      $('coachIncome').value = p.income;
+      $('coachSpent').value = p.spent;
+      $('coachFixed').value = p.fixed;
+      $('coachQuestion').value = p.q;
+      runCoach();
+    });
+  });
+  $('coachBtn').addEventListener('click', runCoach);
+  function runCoach() {
     var income = Number($('coachIncome').value) || 0;
     var spent = Number($('coachSpent').value) || 0;
     var fixed = Number($('coachFixed').value) || 0;
@@ -303,7 +398,7 @@
     $('coachBasedOn').textContent = '基于' + (state.demo ? '演示' : '你输入的') + '数字：收入 ' + fmtSGD(income) + '，已花 ' + fmtSGD(spent) + '，下月固定开销 ' + fmtSGD(fixed) + '。完整版用服务端大模型在匿名汇总数字上推理；本页是同一逻辑的本地规则演示，不上传任何数据。';
     $('coachResult').hidden = false;
     $('coachResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
+  }
 
   /* ---------- copy button ---------- */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
@@ -317,8 +412,9 @@
   });
 
   /* ---------- demo mode ---------- */
-  var EDIT_IDS = ['coachIncome', 'coachSpent', 'coachFixed', 'coachQuestion',
-    'expAmount', 'expCurrency', 'expCategory', 'expNote', 'expAddBtn',
+  /* Coach inputs are deliberately NOT in this list: judges can try the
+     coach in Demo Mode with fictional preset numbers. */
+  var EDIT_IDS = ['expAmount', 'expCurrency', 'expCategory', 'expNote', 'expAddBtn',
     'newReminderText', 'newReminderDate', 'addReminderBtn',
     'newCheckText', 'newCheckSide', 'addCheckBtn'];
   function setDemoMode(on) {
@@ -333,8 +429,11 @@
       $('coachSpent').value = DEMO.spent;
       $('coachFixed').value = DEMO.fixed;
       $('coachQuestion').value = '';
-      $('coachResult').hidden = true;
+      runCoach();
+    } else {
+      seedPrivateTemplates();
     }
+    renderCountdowns();
     renderBudget(); renderExpenses(); renderTodos();
   }
   $('demoToggle').addEventListener('change', function () { setDemoMode(this.checked); });

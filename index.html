@@ -24,7 +24,7 @@
 
 <div id="demoBanner" class="demo-banner">
   <strong>演示数据 · 非真实个人信息</strong>
-  <span>当前显示的是虚构学生「林小满」的演示数据，所有金额、日期均为示例。编辑已停用。如需记自己的账，请关闭演示模式，数据只保存在本机浏览器，不会上传。</span>
+  <span>当前显示的是虚构学生「林小满」的演示数据，所有金额、日期均为示例。记账与待办编辑已停用；AI 教练可用演示数字直接试用。如需记自己的账，请关闭演示模式，数据只保存在本机浏览器，不会上传。</span>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="功能分区">
@@ -82,6 +82,14 @@
         <small>演示数字 · 非真实签证状态</small>
       </div>
     </div>
+    <div id="dateInputs" class="form-grid hidden">
+      <label>我的回国日期
+        <input type="date" id="returnDateInput">
+      </label>
+      <label>我的返新日期
+        <input type="date" id="backDateInput">
+      </label>
+    </div>
 
     <div class="card-row">
       <div class="card ring-card">
@@ -135,8 +143,14 @@
           <input type="text" id="coachQuestion" placeholder="例如：这个月还能花多少？" maxlength="120">
         </label>
       </div>
+      <div class="preset-row" role="group" aria-label="演示场景">
+        <span class="muted small">一键试演示场景（虚构数字）：</span>
+        <button type="button" class="btn-preset" data-coach-preset="healthy">预算健康</button>
+        <button type="button" class="btn-preset" data-coach-preset="tight">固定开销吃紧</button>
+        <button type="button" class="btn-preset" data-coach-preset="over">已经超支</button>
+      </div>
       <button id="coachBtn" class="btn-primary">让教练给建议</button>
-      <p class="muted small">演示模式下输入框为只读，显示的是林小满的演示数字。关闭演示模式后可输入自己的数字（仅存本机）。</p>
+      <p class="muted small">演示模式下也可以直接改数字试教练，预填的是林小满的虚构数字；关闭演示模式后输入自己的数字（仅存本机，不上传）。</p>
     </div>
     <div id="coachResult" class="card coach-result" hidden>
       <p class="eyebrow">教练建议 · 基于你输入的汇总数字</p>
@@ -211,6 +225,12 @@
       <div id="expSummary" class="exp-summary"></div>
       <ul id="expList" class="exp-list"></ul>
       <p id="expEmpty" class="muted">还没有记账。关掉演示模式后，在上面记第一笔吧。</p>
+      <div id="expTemplates" class="preset-row hidden">
+        <span class="muted small">常用模板，一键记一笔：</span>
+        <button type="button" class="btn-preset" data-exp-template="6|餐饮|食堂午饭">食堂午饭 S$6</button>
+        <button type="button" class="btn-preset" data-exp-template="2|交通|地铁">地铁 S$2</button>
+        <button type="button" class="btn-preset" data-exp-template="5|学习|打印与文具">打印 S$5</button>
+      </div>
     </div>
   </section>
 
@@ -246,7 +266,7 @@
           <input type="text" id="newCheckText" placeholder="例如：确认宿舍" maxlength="60">
         </label>
         <label>放进哪边
-          <select id="newCheckSide"><option value="return">回国前</option><option value="back">返新前</option></select>
+          <select id="newCheckSide"><option value="ret">回国前</option><option value="back">返新前</option></select>
         </label>
       </div>
       <button id="addCheckBtn" class="btn-primary">加进清单</button>
@@ -274,7 +294,7 @@ Problem: international students juggle two currencies, two timelines, visa deadl
 
 Solution: a single app with a dual-city timeline with countdowns, a live FX converter with remittance cashback calculation, expense tracking in SGD and CNY, AI budget advice, and reminders and checklists for return and re-entry.
 
-AI: the AI Budget Coach analyses anonymised monthly totals and returns structured saving advice. Live FX data comes from ExchangeRate-API. All demo data is fictional; Demo Mode replaces every amount, date and todo with fictional data for student Lin Xiaoman and disables editing, so no real personal data appears in screenshots or video.</textarea>
+AI: the AI Budget Coach analyses anonymised monthly totals and returns structured saving advice. Live FX data comes from ExchangeRate-API. All demo data is fictional; Demo Mode replaces every amount, date and todo with fictional data for student Lin Xiaoman and disables expense/todo editing, while the AI Coach stays tryable with fictional preset scenarios, so no real personal data appears in screenshots or video.</textarea>
       <button class="btn-primary" data-copy="devpostText">复制英文介绍</button>
       <span id="copyMsg" class="muted small" role="status"></span>
       <h3>提交清单</h3>
@@ -285,9 +305,9 @@ AI: the AI Budget Coach analyses anonymised monthly totals and returns structure
         <li><label><input type="checkbox"> 贴 GitHub 仓库链接</label></li>
         <li><label><input type="checkbox"> 贴演示链接（或注明 live demo 在 Muse 内，附截图）</label></li>
         <li><label><input type="checkbox"> 视频可选：2–4 分钟，无视频也可提交，有 live demo 即可</label></li>
-        <li><label><input type="checkbox"> 12 月 7 日截止前点 Submit</label></li>
+        <li><label><input type="checkbox"> 12 月 26 日截止前点 Submit</label></li>
       </ul>
-      <p class="muted small">截止：2026 年 12 月 7 日；评审 12 月 8–14 日；公布 12 月 16 日。奖金：Grand $2,000、Runner-Up $1,200、3rd $800、Best Beginner Hack $500。</p>
+      <p class="muted small">截止：2026 年 12 月 26 日；获奖者 2027 年 1 月 1 日公布。奖金：Grand $2,000、Runner-Up $1,200、3rd $800、Best Beginner Hack $500。</p>
     </div>
   </section>
 </main>

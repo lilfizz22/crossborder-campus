@@ -189,6 +189,14 @@ input:disabled, select:disabled, textarea:disabled { background: #f1f5f9; color:
 }
 .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
 .btn-primary:active { transform: translateY(1px); }
+.hidden { display: none !important; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.btn-preset {
+  background: var(--teal-soft); color: var(--navy); border: 1px solid var(--teal);
+  border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem;
+  font-weight: 700; cursor: pointer;
+}
+.btn-preset:active { transform: translateY(1px); }
 
 /* Coach result */
 .coach-result { border-left: 5px solid var(--amber); }
