@@ -1,6 +1,6 @@
 # CrossBorder Campus — AI Life Assistant for International Students
 
-CrossBorder Campus is an AI life assistant for international students living between two cities, like Singapore and China. Built by [Liu Zhuocheng (Valeria)](https://github.com/lilfizz22) ([@Valeria0520aaa](https://x.com/Valeria0520aaa)), a Communication Engineering student at the National University of Singapore.
+CrossBorder Campus is an AI life assistant for international students living between two cities, like Singapore and China. Built by [Valeria](https://github.com/lilfizz22) ([@Valeria0520aaa](https://x.com/Valeria0520aaa)), a Communication Engineering student at the National University of Singapore.
 
 **Demo video:** https://youtu.be/cbdoBlP62pI
 
